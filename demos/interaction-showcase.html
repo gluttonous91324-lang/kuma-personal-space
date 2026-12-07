@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8f4">
+<meta name="description" content="個人互動介面原型展示。虛構資料、概念狀態動畫，不連接真實設備。">
+<title>Interactive Prototype Lab — PERSONAL SPACE</title>
+<style>
+:root{--bg:#f7f8f4;--paper:#fcfdf9;--surface:#eaf0e8;--line:#cfdbce;--ink:#293b30;--text:#526559;--muted:#718777;--accent:#3f614b;--warm:#f0d79b}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+button,a{font:inherit}button{cursor:pointer}a{color:inherit}
+.page{max-width:1100px;margin:0 auto;padding:22px clamp(16px,4vw,35px) 60px}
+.topline{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:0 0 16px;color:var(--muted);font-size:11px;letter-spacing:.08em}
+.topline a{text-decoration:none;border-bottom:1px solid var(--line)}
+.eyebrow{margin:30px 0 5px;color:var(--accent);font-size:11px;letter-spacing:.16em}
+h1{font:normal clamp(28px,5vw,46px)/1.2 Georgia,"Noto Serif TC",serif;letter-spacing:-.02em;margin:8px 0 10px}
+.sub{max-width:64ch;color:var(--text);font-size:13px;line-height:1.85;margin:0 0 20px}
+.tabbar{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 20px;padding:0 0 10px}
+.tabbar button{border:1px solid var(--line);padding:9px 15px;background:transparent;color:var(--text);font-size:13px}
+.tabbar button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:white}
+.tabbar button:focus-visible,.controls button:focus-visible,.light-key:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.lab-layout{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.phone{border:1px solid #b8cbb8;background:#e6ece5;border-radius:25px;padding:12px;max-width:390px;margin:auto;box-shadow:9px 12px 0 #e6ebe3}
+.phone-screen{border:1px solid #cad8c9;border-radius:17px;background:var(--paper);padding:19px;min-height:355px}
+.micro{font-size:10px;color:var(--muted);letter-spacing:.13em}
+.phone-screen h2{font:500 22px/1.3 system-ui,"Microsoft JhengHei",sans-serif;margin:7px 0 5px}
+.phone-screen p{color:var(--muted);font-size:12px;margin:0 0 17px}
+.phone .device-status{display:flex;align-items:center;gap:6px;color:var(--text);font-size:12px;border-top:1px solid var(--line);padding-top:12px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#4b7857}
+.light-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:17px 0}
+.light-key{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;background:#f3f6f1;color:var(--text);padding:12px;font-size:13px;min-height:66px}
+.light-key[aria-pressed="true"]{background:#dfe9d9;color:var(--ink);border-color:#9ab29d}
+.light-key span{font-size:10px;color:var(--muted)}
+.demo-card{border:1px solid var(--line);background:var(--paper);padding:20px;min-width:0}
+.demo-card h2{font-size:19px;font-weight:500;margin:4px 0 13px}
+.demo-description{font-size:12px;line-height:1.7;color:var(--muted);margin:14px 0 0}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.room{min-height:135px;border:1px solid #bed1c0;background:#e1e8e1;padding:12px;position:relative;display:flex;justify-content:flex-end;flex-direction:column;transition:background-color .25s,box-shadow .25s}
+.room.on{background:#f7e7bb;box-shadow:inset 0 0 38px #fff1b2}
+.room:before{content:"";position:absolute;top:16px;left:50%;height:8px;width:42px;transform:translateX(-50%);border-radius:3px;background:#adbcb1}
+.room.on:before{background:#fff5dc;box-shadow:0 0 14px #f9d889}
+.room strong{font-weight:500;font-size:13px}.room span{font-size:11px;color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.controls button{background:var(--accent);color:#fff;border:1px solid var(--accent);padding:9px 13px;font-size:12px}
+.controls button.secondary{color:var(--accent);background:transparent;border-color:var(--line)}
+.illustration{border:1px solid var(--line);padding:14px;background:#eef2eb}
+.illustration svg{width:100%;height:auto;display:block}
+#bolt{transition:transform .45s ease}
+#bolt.unlocked{transform:translateX(-36px)}
+#lock-state{font-size:20px;font-weight:500;color:var(--ink)}
+.note{font-size:11px;color:var(--muted);line-height:1.8;margin:17px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.smallflag{display:inline-block;background:var(--surface);border:1px solid var(--line);font-size:11px;color:var(--accent);padding:4px 8px;margin:7px 0}
+@media(max-width:740px){.lab-layout{grid-template-columns:1fr}.phone{max-width:none;margin:0}.demo-card{padding:15px}.room{min-height:110px}}
+@media(prefers-reduced-motion:reduce){.room,#bolt{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="topline"><span>YEN KE* / INTERACTIVE PROTOTYPES</span><a href="../index.html">返回個人網站</a></header>
+<p class="eyebrow">2026 / PERSONAL DEVELOPMENT STUDIES</p>
+<h1>操作，讓介面有了意義。</h1>
+<p class="sub">把「按下控制 → 接收到狀態 → 看見結果」做成可以親自體驗的原型。以下是公開展示用的簡化版本，使用虛構設備與抽象動作模型。</p>
+<nav class="tabbar" role="tablist" aria-label="切換模擬主題">
+<button id="tab-lighting" role="tab" type="button" data-lab="lighting" aria-controls="lab-lighting" aria-selected="true">01 / 照明控制</button>
+<button id="tab-lock" role="tab" type="button" data-lab="lock" aria-controls="lab-lock" aria-selected="false">02 / 電子鎖</button>
+</nav>
+<section id="lab-lighting" role="tabpanel" aria-labelledby="tab-lighting">
+<div class="lab-layout">
+<div class="phone"><div class="phone-screen">
+<span class="micro">SIMULATED APP / LIGHT CONTROL</span>
+<h2>我的空間</h2><p>點選任一區域，觀察左側操作與右側燈光如何同步。</p>
+<div class="light-keys" aria-label="虛擬空間照明控制">
+<button type="button" class="light-key" data-light="0" aria-pressed="true">空間 A <span>ON</span></button>
+<button type="button" class="light-key" data-light="1" aria-pressed="false">空間 B <span>OFF</span></button>
+<button type="button" class="light-key" data-light="2" aria-pressed="true">空間 C <span>ON</span></button>
+<button type="button" class="light-key" data-light="3" aria-pressed="false">空間 D <span>OFF</span></button>
+</div><div class="device-status"><span class="status-dot"></span><span id="light-count" aria-live="polite">2 / 4 區開啟</span></div>
+</div></div>
+<div class="demo-card">
+<span class="micro">VIRTUAL SPACE / LIVE FEEDBACK</span><h2>虛擬照明區域</h2>
+<div class="rooms" aria-label="依操作狀態變更的虛擬空間">
+<div class="room on" data-room="0"><strong>空間 A</strong><span>ON</span></div><div class="room" data-room="1"><strong>空間 B</strong><span>OFF</span></div>
+<div class="room on" data-room="2"><strong>空間 C</strong><span>ON</span></div><div class="room" data-room="3"><strong>空間 D</strong><span>OFF</span></div>
+</div>
+<div class="controls"><button type="button" id="light-all-on">全部開啟</button><button type="button" id="light-all-off" class="secondary">全部關閉</button><button type="button" id="light-reset" class="secondary">重設</button></div>
+<p class="demo-description">此處呈現操作與視覺回饋的介面構想，不包含真正的配對、通訊、地址設定或商品規格。</p>
+</div></div>
+</section>
+<section id="lab-lock" role="tabpanel" aria-labelledby="tab-lock" hidden>
+<div class="lab-layout">
+<div class="phone"><div class="phone-screen">
+<span class="micro">SIMULATED APP / LOCK STATUS</span><h2>門鎖狀態</h2>
+<div class="smallflag">離線操作情境</div>
+<p id="lock-state" aria-live="polite">已上鎖</p>
+<p id="lock-countdown" aria-live="polite">等待操作</p>
+<div class="controls"><button id="lock-unlock" type="button">模擬解鎖</button><button id="lock-lock" type="button" class="secondary">模擬上鎖</button></div>
+<p style="margin-top:24px">這裡只模擬介面反應，無密碼、指紋、連網控制或真實開門功能。</p>
+</div></div>
+<div class="demo-card"><span class="micro">TRANSPARENT MECHANISM / CONCEPT</span><h2>鎖匣透視動作</h2>
+<div class="illustration">
+<svg viewBox="0 0 520 290" role="img" aria-label="抽象透明鎖匣與伸縮式方舌示意">
+<rect x="20" y="15" width="480" height="260" rx="12" fill="#e7eee6" stroke="#b2c6b8"/>
+<rect x="125" y="46" width="272" height="199" rx="14" fill="#f5f9f3" fill-opacity=".75" stroke="#6b8876" stroke-width="2" stroke-dasharray="7 6"/>
+<rect x="397" y="57" width="20" height="175" rx="4" fill="#cbd9cb" stroke="#829a89"/>
+<g id="bolt" transform="translate(0 0)"><rect x="416" y="110" width="71" height="40" rx="6" fill="#759885" stroke="#3f614b" stroke-width="2"/><path d="M425 117h48M425 143h48" stroke="#c3d8c8" stroke-width="2"/></g>
+<circle cx="256" cy="149" r="46" fill="#e0ebe2" stroke="#799582" stroke-width="2"/>
+<path d="M229 149h54M256 122v54" stroke="#92ab98" stroke-width="3"/>
+<circle cx="256" cy="149" r="12" fill="#6e8c78"/>
+<path d="M275 149h100" stroke="#6a8773" stroke-width="5" stroke-linecap="round"/>
+<path d="M80 100h38M80 194h38" stroke="#809a87" stroke-width="2"/>
+<text x="20" y="282" font-size="12" fill="#6f8876">EXPLANATORY SCHEMATIC · NOT A PRODUCT DRAWING</text>
+</svg>
+</div>
+<p class="demo-description">方舌伸出為上鎖，縮回為解鎖。解鎖後啟動五秒示意回鎖倒數；倒數時間僅供動畫展示，並非商品設定值。</p>
+</div></div>
+</section>
+<p class="note">公開展示版只表達互動設計概念：不使用公司內部教材、專有 APP 介面、真實場域資料或原廠精密機構，也不會與任何裝置連線。</p>
+</main>
+<script>
+(function(){
+'use strict';
+const tabs=[...document.querySelectorAll('[data-lab]')],panels={lighting:document.getElementById('lab-lighting'),lock:document.getElementById('lab-lock')};
+function selectTab(id){
+ const selected=panels[id]?id:'lighting';
+ tabs.forEach(t=>{const on=t.dataset.lab===selected;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;});
+ Object.keys(panels).forEach(k=>{panels[k].hidden=k!==selected});
+}
+function fromHash(){selectTab(location.hash.replace('#',''))}
+tabs.forEach((b,i)=>{b.addEventListener('click',()=>{location.hash=b.dataset.lab;selectTab(b.dataset.lab)});
+ b.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const index=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length;
+  tabs[index].focus();tabs[index].click();
+ });
+});
+window.addEventListener('hashchange',fromHash);fromHash();
+const states=[true,false,true,false],keys=[...document.querySelectorAll('[data-light]')],rooms=[...document.querySelectorAll('[data-room]')];
+function renderLight(){
+ keys.forEach((key,i)=>{key.setAttribute('aria-pressed',String(states[i]));key.querySelector('span').textContent=states[i]?'ON':'OFF'});
+ rooms.forEach((room,i)=>{room.classList.toggle('on',states[i]);room.querySelector('span').textContent=states[i]?'ON':'OFF'});
+ document.getElementById('light-count').textContent=states.filter(Boolean).length+' / 4 區開啟';
+}
+keys.forEach((b,i)=>b.addEventListener('click',()=>{states[i]=!states[i];renderLight()}));
+document.getElementById('light-all-on').addEventListener('click',()=>{states.fill(true);renderLight()});
+document.getElementById('light-all-off').addEventListener('click',()=>{states.fill(false);renderLight()});
+document.getElementById('light-reset').addEventListener('click',()=>{[true,false,true,false].forEach((v,i)=>states[i]=v);renderLight()});
+renderLight();
+let locked=true,seconds=0,timer=null;
+function stopTimer(){if(timer!==null){clearInterval(timer);timer=null}}
+function renderLock(){
+ document.getElementById('bolt').classList.toggle('unlocked',!locked);
+ document.getElementById('lock-state').textContent=locked?'已上鎖':'已解鎖';
+ document.getElementById('lock-countdown').textContent=locked?'等待操作':'示意回鎖倒數：'+seconds+' 秒';
+ document.getElementById('lock-unlock').setAttribute('aria-pressed',String(!locked));
+ document.getElementById('lock-lock').setAttribute('aria-pressed',String(locked));
+}
+function lock(){stopTimer();locked=true;seconds=0;renderLock()}
+function unlock(){
+ stopTimer();locked=false;seconds=5;renderLock();
+ timer=setInterval(()=>{seconds-=1;if(seconds<=0){lock()}else renderLock()},1000);
+}
+document.getElementById('lock-unlock').addEventListener('click',unlock);
+document.getElementById('lock-lock').addEventListener('click',lock);
+window.addEventListener('pagehide',stopTimer);
+renderLock();
+})();
+</script>
+</body>
+</html>

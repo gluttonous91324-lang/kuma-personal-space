@@ -55,6 +55,27 @@ async function check(browser,label,viewport){
   await page.locator('#gallery-close').click();
   assert.equal(await page.locator('#work-gallery-modal[open]').count(),0,label+': dialog closes');
 
+  await page.locator('#app-prototypes summary').click();
+  assert.ok(await page.locator('#app-prototypes').evaluate(e=>e.open),label+': digital demos expand');
+  const demoLinks=page.locator('#app-prototypes .app-work-copy a');
+  assert.equal(await demoLinks.count(),2,label+': two interactive prototypes');
+  const demoPage=await context.newPage();
+  demoPage.on('pageerror',error=>errors.push('demo: '+error.message));
+  await demoPage.goto(pathToFileURL(path.join(process.cwd(),'demos/interaction-showcase.html')).href+'#lighting',{waitUntil:'load'});
+  assert.equal(await demoPage.locator('#lab-lighting').isVisible(),true);
+  assert.equal(await demoPage.locator('[data-light]').count(),4);
+  await demoPage.locator('[data-light="1"]').click();
+  assert.equal(await demoPage.locator('[data-room="1"]').getAttribute('class'),'room on');
+  await demoPage.locator('#tab-lock').click();
+  assert.equal(await demoPage.locator('#lab-lock').isVisible(),true);
+  await demoPage.locator('#lock-unlock').click();
+  assert.equal(await demoPage.locator('#lock-state').textContent(),'已解鎖');
+  assert.equal(await demoPage.locator('#bolt').getAttribute('class'),'unlocked');
+  await demoPage.locator('#lock-lock').click();
+  assert.equal(await demoPage.locator('#lock-state').textContent(),'已上鎖');
+  await demoPage.screenshot({path:'test-artifacts/'+label+'-digital-demo.png',fullPage:true,animations:'disabled'});
+  await demoPage.close();
+
   await page.locator('.rpg-entry[data-target="lifestyle"]').click();
   await page.locator('.interest[data-interest="home"] summary').click();
   await page.locator('.interest[data-interest="home"] [data-chapter-jump="works"]').click();

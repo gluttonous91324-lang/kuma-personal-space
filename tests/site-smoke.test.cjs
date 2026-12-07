@@ -249,6 +249,27 @@ test('Career product collection progressively reveals original items without del
   assert.equal(grids[0].classList.contains('expanded'),false);
 });
 
+test('Public APP prototype showcase is linked, self-contained and labeled as a simplified model',()=>{
+ const works=html.split('<div id="works" class="panel">')[1].split('<div id="ai" class="panel">')[0];
+ const showcase=read('demos/interaction-showcase.html');
+ assert.match(works,/id="app-prototypes"/);
+ assert.match(works,/demos\/interaction-showcase\.html#lighting/);
+ assert.match(works,/demos\/interaction-showcase\.html#lock/);
+ assert.ok(works.includes('非官方 APP'));
+ assert.ok(showcase.includes('無實機連線')||showcase.includes('不會與任何裝置連線'));
+ assert.ok(showcase.includes('非商品設定值')||showcase.includes('並非商品設定值'));
+ assert.ok(!showcase.includes('ELVD1102'));
+ assert.ok(!showcase.includes('Panasonic'));
+ assert.ok(!showcase.includes('WRT5344'));
+ assert.ok(!showcase.includes('真實客戶資料'));
+ assert.equal((showcase.match(/data-light="/g)||[]).length,4);
+ assert.equal((showcase.match(/data-room="/g)||[]).length,4);
+ assert.equal((showcase.match(/data-lab="/g)||[]).length,2);
+ assert.ok(!showcase.includes('<script src="http'));
+ const script=showcase.match(/<script>([\s\S]*?)<\/script>/)[1];
+ assert.doesNotThrow(()=>new Script(script,{filename:'demos/interaction-showcase.html'}));
+});
+
 test('HTML has no embedded style or functionality script blocks',()=>{
   assert.equal((html.match(/<style\b/g)||[]).length,0);
   assert.equal((html.match(/<script id=/g)||[]).length,0);
