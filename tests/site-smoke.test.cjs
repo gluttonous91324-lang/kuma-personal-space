@@ -90,7 +90,8 @@ test('SUS planning belongs to Works and finished display belongs to Lifestyle',(
   const works=html.split('<div id="works" class="panel">')[1].split('<div id="ai" class="panel">')[0];
   const lifestyle=html.split('<div id="lifestyle" class="panel">')[1].split('<div id="works" class="panel">')[0];
   const gallery=read('interactions.js');
-  assert.ok(works.includes('data-gallery-index="1"><img src="assets/sus-plan-2018.webp"'));
+  assert.ok(works.includes('class="work-thumb work-featured" data-gallery-index="1"'));
+  assert.ok(works.includes('<img src="assets/sus-plan-2018.webp"'));
   assert.ok(!lifestyle.includes('assets/sus-plan-2018.webp'));
   assert.ok(lifestyle.includes('data-interest="home"'));
   assert.ok(lifestyle.includes('assets/wardrobe-display.webp'));
