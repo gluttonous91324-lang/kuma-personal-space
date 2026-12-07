@@ -149,3 +149,11 @@ button:focus-visible{outline-color:var(--ps-accent)}
 .rope-study-link{display:inline-block;font-size:11px;color:var(--ps-accent);margin-top:8px;text-underline-offset:3px}
 
 /* END lifestyle-original-photos */
+/* V2.1: the SUS project appears as a plan in Works and finished use in Lifestyle. */
+#works .work-thumb[data-gallery-index="1"] img{object-fit:contain;filter:none;background:var(--ps-surface)}
+#works .chapter-crosslink{margin-top:8px}
+.chapter-crosslink{display:inline-flex;align-items:center;gap:8px;padding:7px 1px;border:0;border-bottom:1px solid var(--ps-line);background:transparent;color:var(--ps-accent);font-size:12px;text-align:left;line-height:1.55;cursor:pointer;transition:color .2s,border-color .2s}
+.chapter-crosslink:hover{color:var(--ps-ink);border-color:var(--ps-accent)}
+.chapter-crosslink:focus-visible{outline:2px solid var(--ps-accent);outline-offset:3px}
+#lifestyle .interest-body .chapter-crosslink{display:flex;margin-top:7px;font-size:11px}
+@media(prefers-reduced-motion:reduce){.chapter-crosslink{transition:none}}

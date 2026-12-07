@@ -78,9 +78,9 @@
   }
 };
   const works = [
-    {src:'assets/design.svg',title:'Coffee Grinder｜包裝設計',desc:'從平面視覺到盒型設計，曾實際製作成盒子供朋友使用。本站目前先以示意圖展示。'},
-    {src:'assets/space.svg',title:'SUS 架｜空間與結構',desc:'研究尺寸、結構、動線與收納邏輯，再親自組裝並逐步優化。本站目前先以示意圖展示。'},
-    {src:'assets/surface-renovation.svg',title:'家具與空間改造｜表面更新',desc:'利用家具貼皮、磁磚貼皮與油漆等方式，研究如何保留既有結構、調整材質與色彩，讓空間在不大幅更換家具的情況下產生新的視覺效果。本站目前以概念示意圖展示。'}
+    {src:'assets/design.svg',alt:'Coffee Grinder 包裝概念示意圖',title:'Coffee Grinder｜包裝設計',desc:'從平面視覺到盒型設計，曾實際製作成盒子供朋友使用。這張圖片是作品的概念示意，並非成品實拍。'},
+    {src:'assets/sus-plan-2018.webp',alt:'2018 年個人 SUS 架配置規劃原圖',title:'SUS 架｜2018 年原始規劃',desc:'這是當年實際製作的配置規劃圖，從尺寸、吊掛區、層板位置到收納分配，先決定如何使用空間，再逐步完成實際陳列。完成後的生活照片收錄在「生活／居家空間」。'},
+    {src:'assets/surface-renovation.svg',alt:'家具表面更新概念示意圖',title:'家具與空間改造｜表面更新',desc:'研究家具貼皮、磁磚貼皮與油漆等方式，保留既有結構，透過材質與色彩調整空間氛圍。這張圖片是概念示意，並非施工實拍。'}
   ];
   function animateContent(box) {
     box.classList.remove('is-changing');
@@ -128,7 +128,7 @@
       current=(index+works.length)%works.length;
       const entry=works[current];
       img.src=entry.src;
-      img.alt=entry.title + '示意圖';
+      img.alt=entry.alt;
       title.textContent=entry.title;
       desc.textContent=entry.desc;
       counter.textContent=(current+1)+' / '+works.length;
@@ -174,8 +174,8 @@
         {src:'assets/fitness-history.webp',alt:'2018 年 10 月個人歷史體脂率紀錄圖表',caption:'2018 年 10 月｜身體數據紀錄'}
       ],
       home:[
-        {src:'assets/sus-plan-2018.webp',alt:'2018 年 10 月 SUS 架配置規劃原圖',caption:'2018 年｜SUS 架配置規劃'},
-        {src:'assets/room-style.webp',alt:'個人房間空間配置參考照片',caption:'居家配置'}
+        {src:'assets/wardrobe-display.webp',alt:'實際完成後的 SUS 架衣物與包款陳列',caption:'完成後｜衣物與包款陳列'},
+        {src:'assets/sus-storage.webp',alt:'SUS 架實際使用時的衣物與收納細節',caption:'日常使用｜收納細節'}
       ]
     };
     let current='overview';

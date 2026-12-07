@@ -49,9 +49,14 @@ test('Chapter menu switches panels and indicators',()=>{
   const panels=chapters.map(makeItem),ticks=chapters.map(makeItem);
   const title={textContent:''},counter={textContent:''};
   const view={scrollTop:9,scrolled:false,scrollIntoView(){this.scrolled=true}};
+  const jumpLinks=[
+    {dataset:{chapterJump:'lifestyle',openInterest:'home'},handlers:{},addEventListener(e,fn){this.handlers[e]=fn}},
+    {dataset:{chapterJump:'works'},handlers:{},addEventListener(e,fn){this.handlers[e]=fn}}
+  ];
+  const home={open:false};
   const document={
-    querySelectorAll(s){return s==='.panel'?panels:s==='.rpg-entry'?tiles:s==='.rpg-status i'?ticks:[]},
-    querySelector(s){return s==='.content-window'?view:null},
+    querySelectorAll(s){return s==='.panel'?panels:s==='.rpg-entry'?tiles:s==='.rpg-status i'?ticks:s==='[data-chapter-jump]'?jumpLinks:[]},
+    querySelector(s){return s==='.content-window'?view:s==='.interest[data-interest="home"]'?home:null},
     getElementById(s){return s==='window-name'?title:s==='rpg-counter'?counter:null}
   };
   const window={innerWidth:1200,matchMedia(){return {matches:false}}};
@@ -71,6 +76,26 @@ test('Chapter menu switches panels and indicators',()=>{
   tiles[2].handlers.keydown({key:'ArrowDown',preventDefault(){prevented=true}});
   assert.equal(prevented,true);
   assert.ok(events.includes('lifestyle'));
+  jumpLinks[0].handlers.click();
+  assert.equal(counter.textContent,'04 / 06');
+  assert.equal(panels[3].active,true);
+  assert.equal(home.open,true);
+  jumpLinks[1].handlers.click();
+  assert.equal(counter.textContent,'03 / 06');
+  assert.equal(panels[2].active,true);
+});
+test('SUS planning belongs to Works and finished display belongs to Lifestyle',()=>{
+  const works=html.split('<div id="works" class="panel">')[1].split('<div id="ai" class="panel">')[0];
+  const lifestyle=html.split('<div id="lifestyle" class="panel">')[1].split('<div id="works" class="panel">')[0];
+  const gallery=read('interactions.js');
+  assert.ok(works.includes('data-gallery-index="1"><img src="assets/sus-plan-2018.webp"'));
+  assert.ok(!lifestyle.includes('assets/sus-plan-2018.webp'));
+  assert.ok(lifestyle.includes('data-interest="home"'));
+  assert.ok(lifestyle.includes('assets/wardrobe-display.webp'));
+  assert.ok(works.includes('data-chapter-jump="lifestyle" data-open-interest="home"'));
+  assert.ok(lifestyle.includes('data-chapter-jump="works"'));
+  assert.ok(gallery.includes('img.alt=entry.alt;'));
+  assert.ok(gallery.includes('2018 年原始規劃'));
 });
 test('HTML has no embedded style or functionality script blocks',()=>{
   assert.equal((html.match(/<style\b/g)||[]).length,0);

@@ -14,5 +14,16 @@
     if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
     e.preventDefault();let n=e.key==='Home'?0:e.key==='End'?tiles.length-1:(i+(e.key==='ArrowUp'?-1:1)+tiles.length)%tiles.length;tiles[n].focus();
   })});
+  doc.querySelectorAll('[data-chapter-jump]').forEach(link => {
+    link.addEventListener('click', () => {
+      const destination = link.dataset.chapterJump;
+      if (!tiles.some(tile => tile.dataset.target === destination)) return;
+      open(destination);
+      if (destination === 'lifestyle' && link.dataset.openInterest === 'home') {
+        const home = doc.querySelector('.interest[data-interest="home"]');
+        if (home) home.open = true;
+      }
+    });
+  });
   open(tiles.find(t=>t.getAttribute('aria-pressed')==='true')?.dataset.target||tiles[0].dataset.target,false);
 })(document,window,{"about":"01 / ABOUT ME","ai":"02 / AI LAB","works":"03 / MY WORKS","lifestyle":"04 / LIFESTYLE","travel":"05 / TRAVEL LOG","curiosity":"06 / CURIOSITY"});
