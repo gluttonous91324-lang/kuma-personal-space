@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="styles/base.css?v=2"><link rel="stylesheet" href="interactions.css?v=career-3"><link rel="stylesheet" href="palette.css?v=white-20261110-1"><link rel="stylesheet" href="layout.css?v=split-20261110"><link rel="stylesheet" href="finishing.css?v=photo-1">
 <link rel="stylesheet" href="styles/chapters.css?v=2">
 <link rel="stylesheet" href="styles/navigation.css?v=2">
-<link rel="stylesheet" href="styles/theme.css?v=2-8">
+<link rel="stylesheet" href="styles/theme.css?v=2-9">
 </head><body>
 <header class="top"><span><span class="led"></span>Yen Ke*彥克 / PERSONAL SPACE</span><span>TAIPEI · PERSONAL SPACE</span></header>
 <div class="shell">
@@ -141,6 +141,20 @@
 <p class="tiny" style="margin-top:10px">※ 僅介紹個人專案概念，不公開公司內部資料。</p>
 <section id="app-prototypes" class="app-work-index" role="tabpanel" aria-labelledby="ai-tab-apps" hidden>
 <div class="app-work-heading"><span class="app-work-index-label">2026 / INTERACTIVE PROTOTYPES</span><strong>APP 操作模擬作品 <span class="app-work-count">02</span></strong></div>
+<section class="app-mini" id="app-mini" aria-label="APP 操作小預覽">
+<div class="app-mini-head"><span>TRY A SCENARIO</span><output id="app-mini-state" aria-live="polite">02 / 04 LIGHTS ON</output></div>
+<div class="app-mini-modes" role="group" aria-label="選擇預覽">
+<button type="button" data-mini-mode="lighting" aria-pressed="true">LIGHTING</button><button type="button" data-mini-mode="lock" aria-pressed="false">LOCK</button>
+</div>
+<div data-mini-panel="lighting" class="app-mini-panel">
+<div class="app-mini-rooms" aria-label="四個虛擬照明區域">
+<button type="button" class="app-mini-room is-on" data-mini-zone="0" aria-pressed="true" aria-label="空間 A 開啟"><i aria-hidden="true"></i>A</button>
+<button type="button" class="app-mini-room" data-mini-zone="1" aria-pressed="false" aria-label="空間 B 關閉"><i aria-hidden="true"></i>B</button>
+<button type="button" class="app-mini-room is-on" data-mini-zone="2" aria-pressed="true" aria-label="空間 C 開啟"><i aria-hidden="true"></i>C</button>
+<button type="button" class="app-mini-room" data-mini-zone="3" aria-pressed="false" aria-label="空間 D 關閉"><i aria-hidden="true"></i>D</button>
+</div><p>點選一格，觀察燈光亮暗變化。</p></div>
+<div data-mini-panel="lock" class="app-mini-panel" hidden><div class="app-mini-lockrow"><div class="app-mini-case" aria-hidden="true"><span class="app-mini-gear"></span><span class="app-mini-bolt"></span></div><button type="button" id="app-mini-lockbtn" aria-pressed="false">模擬解鎖</button></div><p>點選按鈕，觀察概念鎖舌伸縮。</p></div>
+</section>
 <div class="app-work-grid">
 <article class="app-work-card">
 <div class="app-work-visual" aria-hidden="true">
@@ -232,7 +246,7 @@
 <details id="gallery-journey" class="gallery-journey"><summary>設計過程 <span>IDEA → PRACTICE → PRESENT</span></summary><ol><li data-gallery-step="0"></li><li data-gallery-step="1"></li><li data-gallery-step="2"></li></ol></details>
 <div class="gallery-actions"><button type="button" id="gallery-prev" aria-label="上一件作品">← 上一件</button><button type="button" id="gallery-next" aria-label="下一件作品">下一件 →</button></div>
 </div></dialog>
-<script src="scripts/navigation.js?v=2-2"></script><script src="interactions.js?v=ai-app-tabs-20261208" defer></script><script src="scripts/chapters.js?v=2-5"></script>
+<script src="scripts/navigation.js?v=2-2"></script><script src="scripts/app-preview.js?v=2-9" defer></script><script src="interactions.js?v=ai-app-tabs-20261208" defer></script><script src="scripts/chapters.js?v=2-5"></script>
 
 
 

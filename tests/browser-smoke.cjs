@@ -68,6 +68,16 @@ async function check(browser,label,viewport){
   assert.equal(await page.locator('#ai-detail').isVisible(),false,label+': original detail hidden for APP');
   assert.equal(await page.locator('#app-prototypes').isVisible(),true,label+': fifth tab opens APP demos');
   await page.screenshot({path:'test-artifacts/'+label+'-ai-lab.png',fullPage:true,animations:'disabled'});
+  assert.equal(await page.locator('#app-mini-state').textContent(),'02 / 04 LIGHTS ON');
+  await page.locator('[data-mini-zone="1"]').click();
+  assert.equal(await page.locator('#app-mini-state').textContent(),'03 / 04 LIGHTS ON');
+  await page.locator('[data-mini-mode="lock"]').click();
+  assert.equal(await page.locator('#app-mini-state').textContent(),'STATUS / LOCKED');
+  await page.locator('#app-mini-lockbtn').click();
+  assert.equal(await page.locator('#app-mini-state').textContent(),'STATUS / UNLOCKED');
+  await page.locator('[data-mini-mode="lighting"]').click();
+  assert.equal(await page.locator('#app-mini-state').textContent(),'03 / 04 LIGHTS ON');
+  await page.screenshot({path:'test-artifacts/'+label+'-app-mini.png',fullPage:true,animations:'disabled'});
   const demoLinks=page.locator('#app-prototypes .app-work-copy a');
   assert.equal(await demoLinks.count(),2,label+': two interactive prototypes');
   const demoPage=await context.newPage();

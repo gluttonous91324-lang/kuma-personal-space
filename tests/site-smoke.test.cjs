@@ -289,6 +289,26 @@ test('AI LAB keeps four project tabs and a fifth APP simulation tab',()=>{
   assert.ok(read('styles/theme.css').includes('#ai #app-prototypes[hidden]'));
 });
 
+test('APP miniature lighting and lock state interaction',()=>{
+ const ai=html.split('<div id="ai" class="panel">')[1].split('<div id="travel" class="panel">')[0];
+ const code=read('scripts/app-preview.js');assert.doesNotThrow(()=>new Script(code));
+ assert.equal((ai.match(/data-mini-mode="/g)||[]).length,2);
+ assert.equal((ai.match(/data-mini-zone="/g)||[]).length,4);
+ assert.ok(!code.includes('fetch(')&&!code.includes('WebSocket'));
+ const makeClasses=()=>{const v=new Set();return {toggle(k,on){on?v.add(k):v.delete(k)},contains(k){return v.has(k)}}};
+ const modes=['lighting','lock'].map(t=>({dataset:{miniMode:t},handlers:{},attrs:{},addEventListener(k,fn){this.handlers[k]=fn},setAttribute(k,x){this.attrs[k]=x}}));
+ const panels=['lighting','lock'].map(t=>({dataset:{miniPanel:t},hidden:false}));
+ const rooms=Array.from({length:4},()=>({handlers:{},attrs:{},classList:makeClasses(),addEventListener(k,fn){this.handlers[k]=fn},setAttribute(k,x){this.attrs[k]=x}}));
+ const lockBtn={handlers:{},attrs:{},textContent:'',addEventListener(k,fn){this.handlers[k]=fn},setAttribute(k,x){this.attrs[k]=x}};
+ const box={classList:makeClasses()},out={textContent:''};
+ const root={querySelectorAll(k){return k==='[data-mini-mode]'?modes:k==='[data-mini-panel]'?panels:k==='[data-mini-zone]'?rooms:[]},querySelector(k){return k==='.app-mini-case'?box:null}};
+ const doc={getElementById(k){return {'app-mini':root,'app-mini-state':out,'app-mini-lockbtn':lockBtn}[k]||null}};
+ runInNewContext(code,{document:doc});
+ assert.equal(out.textContent,'02 / 04 LIGHTS ON');rooms[1].handlers.click();assert.equal(out.textContent,'03 / 04 LIGHTS ON');
+ modes[1].handlers.click();assert.equal(out.textContent,'STATUS / LOCKED');assert.equal(panels[0].hidden,true);
+ lockBtn.handlers.click();assert.equal(out.textContent,'STATUS / UNLOCKED');assert.ok(box.classList.contains('is-unlocked'));
+ modes[0].handlers.click();assert.equal(out.textContent,'03 / 04 LIGHTS ON');
+});
 test('HTML has no embedded style or functionality script blocks',()=>{
   assert.equal((html.match(/<style\b/g)||[]).length,0);
   assert.equal((html.match(/<script id=/g)||[]).length,0);

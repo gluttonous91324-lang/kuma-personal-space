@@ -255,3 +255,32 @@ button:focus-visible{outline-color:var(--ps-accent)}
 #ai #app-prototypes{margin-top:16px}
 @media(max-width:480px){#ai .ai-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:350px){#ai .ai-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* V2.9: quiet APP mini preview with explicit, accessible controls. */
+#ai .app-mini{border:1px solid var(--ps-line);background:var(--ps-surface);padding:12px 13px}
+#ai .app-mini-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;font-size:10px;letter-spacing:.09em;color:var(--ps-muted)}
+#ai #app-mini-state{font:inherit;color:var(--ps-accent)}
+#ai .app-mini-modes{display:flex;gap:8px;margin:12px 0}
+#ai .app-mini-modes button{border:1px solid var(--ps-line);background:transparent;color:var(--ps-muted);padding:7px 12px;font-size:10px;letter-spacing:.09em;cursor:pointer}
+#ai .app-mini-modes button[aria-pressed=true]{border-color:var(--ps-accent);background:var(--ps-accent);color:white}
+#ai .app-mini-panel[hidden]{display:none!important}
+#ai .app-mini-rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#ai .app-mini-room{display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:54px;border:1px solid #c8d6c9;background:#e3eae3;color:var(--ps-muted);font-size:11px;padding:8px 10px;cursor:pointer;transition:background-color .2s}
+#ai .app-mini-room.is-on{background:#f5e7c1;color:var(--ps-ink);border-color:#ddca9f}
+#ai .app-mini-room i{width:12px;height:12px;border:1px solid #afbfad;border-radius:50%}
+#ai .app-mini-room.is-on i{background:#f1d47e;border-color:#cbaa6b;box-shadow:0 0 0 4px #e9d59d60}
+#ai .app-mini-panel p{font-size:11px;color:var(--ps-muted);margin:9px 0 0}
+#ai .app-mini-lockrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#ai .app-mini-case{position:relative;width:150px;max-width:60%;height:58px;border:1px dashed #a2b5a5;background:#f3f6f0;border-radius:4px;overflow:hidden}
+#ai .app-mini-case:before{content:"";position:absolute;top:11px;left:22px;width:66px;height:35px;border:1px solid #9db5a2;border-radius:3px}
+#ai .app-mini-gear{position:absolute;top:20px;left:47px;width:18px;height:18px;border-radius:50%;border:4px double #72917b}
+#ai .app-mini-bolt{position:absolute;top:23px;left:89px;width:38px;height:14px;background:#769783;border:1px solid #476d52;border-radius:2px;transition:transform .25s}
+#ai .app-mini-case.is-unlocked .app-mini-bolt{transform:translateX(-30px)}
+#ai #app-mini-lockbtn{border:1px solid var(--ps-accent);color:var(--ps-accent);background:transparent;padding:8px 12px;font-size:12px;min-height:38px;cursor:pointer}
+#ai #app-mini-lockbtn[aria-pressed=true]{color:#fff;background:var(--ps-accent)}
+#ai .app-work-card .app-work-visual svg{transition:transform .22s}
+#ai .app-work-card:hover .app-work-visual svg{transform:scale(1.023)}
+#ai .app-mini-modes button:focus-visible,#ai .app-mini-room:focus-visible,#ai #app-mini-lockbtn:focus-visible{outline:2px solid var(--ps-accent);outline-offset:2px}
+#ai .app-work-grid{margin-top:12px}
+@media(max-width:480px){#ai .app-mini{padding:10px}#ai .app-mini-rooms{gap:5px}#ai .app-mini-room{padding:7px}}
+@media(prefers-reduced-motion:reduce){#ai .app-mini-room,#ai .app-mini-bolt,#ai .app-work-card .app-work-visual svg{transition:none!important}#ai .app-work-card:hover .app-work-visual svg{transform:none}}
