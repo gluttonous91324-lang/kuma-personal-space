@@ -46,6 +46,7 @@ async function check(browser,label,viewport){
   await page.locator('#work-gallery-modal[open]').waitFor();
   await page.locator('[data-work-view="second"]').click();
   assert.ok((await page.locator('#gallery-view-image').getAttribute('src')).endsWith('coffee-dieline-2011.webp'));
+  await page.locator('#gallery-view-image').evaluate(async img => { await img.decode(); });
   assert.ok(await page.locator('#gallery-view-image').evaluate(e=>e.complete&&e.naturalWidth>0),label+': coffee photo loads');
   await page.locator('#gallery-next').click();
   assert.ok((await page.locator('#gallery-view-image').getAttribute('src')).endsWith('sus-plan-2018.webp'));
