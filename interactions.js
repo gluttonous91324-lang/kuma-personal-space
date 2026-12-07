@@ -79,14 +79,32 @@
 };
   const works = [
     {
-      src:'assets/design.svg',alt:'Coffee Grinder 包裝概念示意圖',
-      context:'概念示意 · GRAPHIC / PACKAGING',
+      src:'assets/coffee-front-2011.webp',
+      alt:'2011 年 Coffee Grinder 包裝正面原始設計稿',
+      context:'2011 年原始設計稿 · GRAPHIC / PACKAGING',
       title:'Coffee Grinder｜包裝設計',
-      desc:'從平面視覺延伸到盒型，曾實際製作成盒子供朋友使用。目前展示的是概念視覺，不是成品實拍。',
+      desc:'2011 年製作的 Coffee Grinder 包裝視覺與盒型展開原稿，從平面設計延伸到實際紙盒製作，當時曾做成盒子供朋友使用。現存素材為設計稿，成品照片尚未提供。',
+      views:{
+        aria:'Coffee Grinder 包裝正面與盒型展開圖',
+        first:{
+          src:'assets/coffee-front-2011.webp',
+          alt:'Coffee Grinder 2011 年包裝正面原始設計稿，紅色邊框與飛馬識別圖',
+          context:'2011 · 包裝正面原始設計稿',
+          tab:'包裝正面 · 2011',
+          note:'2011 年的實際設計稿，非紙盒成品照片。'
+        },
+        second:{
+          src:'assets/coffee-dieline-2011.webp',
+          alt:'2011 年 Coffee Grinder 盒型展開原始設計圖，包含各面印刷配置',
+          context:'2011 · 盒型展開原始設計稿',
+          tab:'盒型展開 · 2011',
+          note:'原始盒型展開稿標示 2011.08.28；並非成品實拍。'
+        }
+      },
       journey:[
-        '構想｜以平面視覺與包裝設計為起點',
-        '實作｜曾將盒型實際製作成紙盒，供朋友使用',
-        '目前素材｜展示概念示意；成品照片尚未提供'
+        '構想｜設計包裝識別、主視覺與紅白配色',
+        '實作｜繪製平面及盒型展開圖，並曾製成紙盒供朋友使用',
+        '現存素材｜2011 年兩份原始設計稿；成品照片尚未提供'
       ]
     },
     {
@@ -95,16 +113,19 @@
       title:'SUS 架｜2018 年原始規劃',
       desc:'這是本人 2018 年製作的實際配置規劃圖。依照吊掛、層板與收納需求安排空間，並在完成後持續依生活方式調整。',
       views:{
-        plan:{
+        aria:'SUS 架 2018 年原始規劃與完成後實拍',
+        first:{
           src:'assets/sus-plan-2018.webp',
           alt:'2018 年本人製作的 SUS 架配置規劃原圖',
           context:'原始規劃圖 · 2018 / SPACE PLANNING',
+          tab:'規劃圖 · 2018',
           note:'2018 年實際規劃圖：記錄衣物吊掛、層板及收納區的配置。'
         },
-        finished:{
+        second:{
           src:'assets/wardrobe-display.webp',
           alt:'SUS 架完成後於居家空間的衣物、包款與收納陳列實拍',
           context:'完成後的生活實拍 · PERSONAL SPACE',
+          tab:'完成陳列 · 實拍',
           note:'完成後的使用實況；照片與 2018 年規劃圖並非同時期、同角度拍攝。'
         }
       },
@@ -177,7 +198,7 @@
     function showView(kind) {
       const entry = works[current];
       if (!entry.views) return;
-      const selected = kind === 'finished' ? 'finished' : 'plan';
+      const selected = kind === 'second' ? 'second' : 'first';
       const shot = entry.views[selected];
       img.src = shot.src;
       img.alt = shot.alt;
@@ -196,9 +217,13 @@
       counter.textContent = (current + 1) + ' / ' + works.length;
       if (journey) journey.open = false;
       journeyItems.forEach((item,i) => {item.textContent = entry.journey[i] || '';});
-      if (views) views.hidden = !entry.views;
+      if (views) {
+        views.hidden = !entry.views;
+        if (entry.views) views.setAttribute('aria-label', entry.views.aria);
+      }
+      if (entry.views) viewButtons.forEach(button => {button.textContent = entry.views[button.dataset.workView].tab;});
       if (photoNote) {photoNote.hidden = !entry.views; photoNote.textContent = '';}
-      if (entry.views) showView('plan');
+      if (entry.views) showView('first');
     }
     viewButtons.forEach(button => button.addEventListener('click', () => showView(button.dataset.workView)));
     buttons.forEach(btn => btn.addEventListener('click', () => {

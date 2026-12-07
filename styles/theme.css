@@ -207,3 +207,8 @@ button:focus-visible{outline-color:var(--ps-accent)}
 .gallery-dialog .gallery-journey li{font-size:12px;line-height:1.7;color:var(--ps-text);padding-left:12px;border-left:2px solid var(--ps-line)}
 @media(max-width:520px){.gallery-dialog{max-height:92dvh}.gallery-dialog .gallery-journey summary span{font-size:9px}.gallery-dialog .gallery-view-tab{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.gallery-dialog .gallery-view-tab{transition:none}}
+
+/* V2.4 — Original Coffee Grinder design drawings use neutral, unfiltered framing. */
+#works .work-thumb[data-gallery-index="0"] .work-media{background:#f7f7f3}
+#works .work-thumb[data-gallery-index="0"] .work-media img{object-fit:contain;filter:none}
+.gallery-dialog .gallery-view-tab{white-space:normal}
