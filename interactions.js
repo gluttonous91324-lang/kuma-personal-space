@@ -78,9 +78,53 @@
   }
 };
   const works = [
-    {src:'assets/design.svg',alt:'Coffee Grinder 包裝概念示意圖',context:'概念示意 · GRAPHIC / PACKAGING',title:'Coffee Grinder｜包裝設計',desc:'從平面視覺延伸到盒型，曾實際製作成盒子供朋友使用。目前展示的是概念視覺，不是成品實拍。'},
-    {src:'assets/sus-plan-2018.webp',alt:'2018 年個人 SUS 架配置規劃原圖',context:'原始規劃圖 · 2018 / SPACE PLANNING',title:'SUS 架｜2018 年原始規劃',desc:'這是本人 2018 年製作的實際配置規劃圖。依照尺寸、吊掛區、層板及收納需求安排空間；完成後的衣物與包款陳列可在「生活／居家空間」看到。'},
-    {src:'assets/surface-renovation.svg',alt:'家具表面更新概念示意圖',context:'概念示意 · SURFACE / MATERIAL',title:'家具與空間改造｜表面更新',desc:'研究家具貼皮、磁磚貼皮與油漆的材質、配色及應用方式，在保留既有家具的前提下思考空間更新。圖片是概念示意，不是施工前後的實拍。'}
+    {
+      src:'assets/design.svg',alt:'Coffee Grinder 包裝概念示意圖',
+      context:'概念示意 · GRAPHIC / PACKAGING',
+      title:'Coffee Grinder｜包裝設計',
+      desc:'從平面視覺延伸到盒型，曾實際製作成盒子供朋友使用。目前展示的是概念視覺，不是成品實拍。',
+      journey:[
+        '構想｜以平面視覺與包裝設計為起點',
+        '實作｜曾將盒型實際製作成紙盒，供朋友使用',
+        '目前素材｜展示概念示意；成品照片尚未提供'
+      ]
+    },
+    {
+      src:'assets/sus-plan-2018.webp',alt:'2018 年個人 SUS 架配置規劃原圖',
+      context:'原始規劃圖 · 2018 / SPACE PLANNING',
+      title:'SUS 架｜2018 年原始規劃',
+      desc:'這是本人 2018 年製作的實際配置規劃圖。依照吊掛、層板與收納需求安排空間，並在完成後持續依生活方式調整。',
+      views:{
+        plan:{
+          src:'assets/sus-plan-2018.webp',
+          alt:'2018 年本人製作的 SUS 架配置規劃原圖',
+          context:'原始規劃圖 · 2018 / SPACE PLANNING',
+          note:'2018 年實際規劃圖：記錄衣物吊掛、層板及收納區的配置。'
+        },
+        finished:{
+          src:'assets/wardrobe-display.webp',
+          alt:'SUS 架完成後於居家空間的衣物、包款與收納陳列實拍',
+          context:'完成後的生活實拍 · PERSONAL SPACE',
+          note:'完成後的使用實況；照片與 2018 年規劃圖並非同時期、同角度拍攝。'
+        }
+      },
+      journey:[
+        '規劃｜以空間尺寸、吊掛與收納需求配置 SUS 架',
+        '實作｜依規劃組裝，並在日常使用中調整擺放方式',
+        '成果｜衣物、包款與物件收納的實際完成陳列'
+      ]
+    },
+    {
+      src:'assets/surface-renovation.svg',alt:'家具表面更新概念示意圖',
+      context:'概念示意 · SURFACE / MATERIAL',
+      title:'家具與空間改造｜表面更新',
+      desc:'研究家具貼皮、磁磚貼皮與油漆的材質、配色及應用方式，在保留既有家具的前提下思考空間更新。圖片是概念示意，不是施工前後的實拍。',
+      journey:[
+        '出發點｜不大幅更換家具，重新思考空間氛圍',
+        '研究方向｜貼皮、油漆及材質搭配的視覺效果',
+        '目前素材｜僅有概念示意；未提供施工前後實拍'
+      ]
+    }
   ];
   function animateContent(box) {
     box.classList.remove('is-changing');
@@ -123,26 +167,49 @@
     const desc = document.getElementById('gallery-view-description');
     const context = document.getElementById('gallery-context');
     const counter = document.getElementById('gallery-counter');
+    const views = document.getElementById('gallery-views');
+    const viewButtons = [...dialog.querySelectorAll('[data-work-view]')];
+    const photoNote = document.getElementById('gallery-photo-note');
+    const journey = document.getElementById('gallery-journey');
+    const journeyItems = [...dialog.querySelectorAll('[data-gallery-step]')];
     let current = 0;
     let opener = null;
-    function show(index){
-      current=(index+works.length)%works.length;
-      const entry=works[current];
-      img.src=entry.src;
-      img.alt=entry.alt;
-      title.textContent=entry.title;
-      if (context) context.textContent=entry.context;
-      desc.textContent=entry.desc;
-      counter.textContent=(current+1)+' / '+works.length;
+    function showView(kind) {
+      const entry = works[current];
+      if (!entry.views) return;
+      const selected = kind === 'finished' ? 'finished' : 'plan';
+      const shot = entry.views[selected];
+      img.src = shot.src;
+      img.alt = shot.alt;
+      if (context) context.textContent = shot.context;
+      if (photoNote) photoNote.textContent = shot.note;
+      viewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.workView === selected)));
     }
-    buttons.forEach(btn => btn.addEventListener('click',() => {
-      opener=btn; show(Number(btn.dataset.galleryIndex));
+    function show(index) {
+      current = (index + works.length) % works.length;
+      const entry = works[current];
+      img.src = entry.src;
+      img.alt = entry.alt;
+      title.textContent = entry.title;
+      if (context) context.textContent = entry.context;
+      desc.textContent = entry.desc;
+      counter.textContent = (current + 1) + ' / ' + works.length;
+      if (journey) journey.open = false;
+      journeyItems.forEach((item,i) => {item.textContent = entry.journey[i] || '';});
+      if (views) views.hidden = !entry.views;
+      if (photoNote) {photoNote.hidden = !entry.views; photoNote.textContent = '';}
+      if (entry.views) showView('plan');
+    }
+    viewButtons.forEach(button => button.addEventListener('click', () => showView(button.dataset.workView)));
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      opener = btn;
+      show(Number(btn.dataset.galleryIndex));
       dialog.showModal();
     }));
     document.getElementById('gallery-close')?.addEventListener('click',()=>dialog.close());
     document.getElementById('gallery-prev')?.addEventListener('click',()=>show(current-1));
     document.getElementById('gallery-next')?.addEventListener('click',()=>show(current+1));
-    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
     dialog.addEventListener('close',()=>opener?.focus());
     document.addEventListener('keydown',e=>{
       if(!dialog.open)return;

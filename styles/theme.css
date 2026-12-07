@@ -186,3 +186,24 @@ button:focus-visible{outline-color:var(--ps-accent)}
 #works .work-thumb .work-card-copy .work-sub{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){#works .work-thumb,#works .work-thumb .work-media img{transition:none;transform:none!important}}
+
+/* V2.3: optional project-process detail and verified SUS source views. */
+.gallery-dialog{max-height:min(91dvh,900px);overflow-y:auto}
+.gallery-dialog .gallery-body{padding-bottom:20px}
+.gallery-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 0}
+.gallery-views[hidden],.gallery-photo-note[hidden]{display:none!important}
+.gallery-dialog .gallery-view-tab{background:var(--ps-surface);color:var(--ps-text);border:1px solid var(--ps-line);padding:8px 10px;font-size:12px;line-height:1.4;transition:background-color .2s,color .2s,border-color .2s}
+.gallery-dialog .gallery-view-tab span{font-size:10px;opacity:.7}
+.gallery-dialog .gallery-view-tab[aria-pressed="true"]{background:var(--ps-accent);color:var(--ps-paper);border-color:var(--ps-accent)}
+.gallery-dialog .gallery-view-tab:focus-visible{outline:2px solid var(--ps-accent);outline-offset:2px}
+.gallery-dialog .gallery-photo-note{font-size:11px;line-height:1.65;margin:8px 0 0;color:var(--ps-muted)}
+.gallery-dialog .gallery-journey{border-top:1px solid var(--ps-line);margin:16px 0 14px}
+.gallery-dialog .gallery-journey summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;padding:12px 0;font-size:12px;line-height:1.5;color:var(--ps-accent)}
+.gallery-dialog .gallery-journey summary::-webkit-details-marker{display:none}
+.gallery-dialog .gallery-journey summary::before{content:"+";display:inline-block;font-size:16px;font-weight:400}
+.gallery-dialog .gallery-journey[open] summary::before{content:"−"}
+.gallery-dialog .gallery-journey summary span{font-size:10px;color:var(--ps-muted);letter-spacing:.08em}
+.gallery-dialog .gallery-journey ol{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}
+.gallery-dialog .gallery-journey li{font-size:12px;line-height:1.7;color:var(--ps-text);padding-left:12px;border-left:2px solid var(--ps-line)}
+@media(max-width:520px){.gallery-dialog{max-height:92dvh}.gallery-dialog .gallery-journey summary span{font-size:9px}.gallery-dialog .gallery-view-tab{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.gallery-dialog .gallery-view-tab{transition:none}}

@@ -114,34 +114,65 @@ test('Works cards distinguish original 2018 planning from conceptual illustratio
   assert.match(read('interactions.js'),/context:'原始規劃圖/);
   assert.match(read('styles/theme.css'),/#works \.work-thumb\.work-featured/);
 });
-test('Works detail viewer uses image provenance, selection, and keyboard controls',()=>{
-  const sources=read('interactions.js');
+test('Works viewer switches real SUS sources and displays truthful project process',()=>{
+  const source=read('interactions.js');
   const cards=[0,1,2].map(i=>({dataset:{galleryIndex:String(i)},events:{},focused:false,addEventListener(type,fn){this.events[type]=fn},focus(){this.focused=true}}));
-  const dialog={open:false,events:{},showModal(){this.open=true},close(){this.open=false;this.events.close?.()},addEventListener(type,fn){this.events[type]=fn}};
-  const image={src:'',alt:''},title={textContent:''},description={textContent:''},context={textContent:''},counter={textContent:''};
+  const views=['plan','finished'].map(kind=>({dataset:{workView:kind},attrs:{},events:{},addEventListener(type,fn){this.events[type]=fn},setAttribute(key,value){this.attrs[key]=value}}));
+  const steps=[{textContent:''},{textContent:''},{textContent:''}];
+  const dialog={open:false,events:{},showModal(){this.open=true},close(){this.open=false;this.events.close?.()},addEventListener(type,fn){this.events[type]=fn},querySelectorAll(selector){if(selector==='[data-work-view]')return views;if(selector==='[data-gallery-step]')return steps;return []}};
+  const image={src:'',alt:''},title={textContent:''},description={textContent:''},context={textContent:''},counter={textContent:''},viewGroup={hidden:true},photoNote={textContent:'',hidden:true},journey={open:false};
   const buttons=Object.fromEntries(['gallery-close','gallery-prev','gallery-next'].map(id=>[id,{events:{},addEventListener(type,fn){this.events[type]=fn}}]));
-  const elements={'work-gallery-modal':dialog,'gallery-view-image':image,'gallery-view-title':title,'gallery-view-description':description,'gallery-context':context,'gallery-counter':counter,...buttons};
-  const doc={
-    readyState:'complete',
-    events:{},
-    querySelectorAll(selector){return selector==='[data-gallery-index]'?cards:[]},
-    getElementById(id){return elements[id]||null},
-    addEventListener(type,fn){this.events[type]=fn}
-  };
-  runInNewContext(sources,{document:doc,window:{}});
+  const elements={'work-gallery-modal':dialog,'gallery-view-image':image,'gallery-view-title':title,'gallery-view-description':description,'gallery-context':context,'gallery-counter':counter,'gallery-views':viewGroup,'gallery-photo-note':photoNote,'gallery-journey':journey,...buttons};
+  const doc={readyState:'complete',events:{},querySelectorAll(selector){return selector==='[data-gallery-index]'?cards:[]},getElementById(id){return elements[id]||null},addEventListener(type,fn){this.events[type]=fn}};
+  runInNewContext(source,{document:doc,window:{}});
   cards[1].events.click();
   assert.equal(dialog.open,true);
   assert.equal(image.src,'assets/sus-plan-2018.webp');
-  assert.match(context.textContent,/原始規劃圖/);
-  assert.equal(counter.textContent,'2 / 3');
+  assert.equal(viewGroup.hidden,false);
+  assert.equal(photoNote.hidden,false);
+  assert.equal(views[0].attrs['aria-pressed'],'true');
+  assert.match(steps[0].textContent,/規劃/);
+  assert.match(steps[2].textContent,/成果/);
+  journey.open=true;
+  views[1].events.click();
+  assert.equal(image.src,'assets/wardrobe-display.webp');
+  assert.match(image.alt,/實拍/);
+  assert.match(context.textContent,/生活實拍/);
+  assert.match(photoNote.textContent,/並非同時期/);
+  assert.equal(views[1].attrs['aria-pressed'],'true');
+  assert.equal(journey.open,true,'photo toggle should not close project details');
   buttons['gallery-next'].events.click();
-  assert.match(context.textContent,/概念示意/);
   assert.equal(counter.textContent,'3 / 3');
+  assert.equal(viewGroup.hidden,true);
+  assert.equal(photoNote.hidden,true);
+  assert.equal(journey.open,false);
+  assert.match(context.textContent,/概念示意/);
+  assert.match(steps[2].textContent,/未提供/);
   doc.events.keydown({key:'ArrowRight'});
   assert.equal(counter.textContent,'1 / 3');
+  assert.equal(image.src,'assets/design.svg');
+  assert.equal(viewGroup.hidden,true);
+  buttons['gallery-next'].events.click();
+  assert.equal(image.src,'assets/sus-plan-2018.webp','SUS comparison resets to the plan on return');
+  assert.equal(viewGroup.hidden,false);
   buttons['gallery-close'].events.click();
   assert.equal(dialog.open,false);
   assert.equal(cards[1].focused,true);
+});
+
+
+test('Process gallery keeps three work cases and verified provenance',()=>{
+  const works=html.split('<div id="works" class="panel">')[1].split('<div id="ai" class="panel">')[0];
+  const modal=html.split('<dialog class="gallery-dialog"')[1].split('</dialog>')[0];
+  const js=read('interactions.js');
+  assert.equal((works.match(/class="work-thumb/g)||[]).length,3);
+  assert.ok(modal.includes('id="gallery-views"'));
+  assert.equal((modal.match(/data-work-view="/g)||[]).length,2);
+  assert.equal((modal.match(/data-gallery-step="/g)||[]).length,3);
+  assert.ok(js.includes("src:'assets/wardrobe-display.webp'"));
+  assert.ok(js.includes('並非同時期、同角度拍攝'));
+  assert.ok(js.includes('成品照片尚未提供'));
+  assert.ok(js.includes('不是施工前後的實拍'));
 });
 
 test('HTML has no embedded style or functionality script blocks',()=>{
