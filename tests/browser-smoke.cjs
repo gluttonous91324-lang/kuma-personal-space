@@ -1,0 +1,77 @@
+'use strict';
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright');
+
+async function check(browser,label,viewport){
+  const context=await browser.newContext({viewport,deviceScaleFactor:1,reducedMotion:'reduce',isMobile:label!=='desktop',hasTouch:label!=='desktop'});
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const file=pathToFileURL(path.join(process.cwd(),'index.html')).href;
+  await page.goto(file,{waitUntil:'load',timeout:45000});
+  await page.locator('.rpg-entry').first().waitFor({state:'visible'});
+  const menu=page.locator('.rpg-entry');
+  assert.equal(await menu.count(),6,label+': six menu entries');
+  const dimensions=await page.evaluate(()=>({vw:innerWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
+  assert.ok(dimensions.scroll<=dimensions.vw+2,label+': document horizontal overflow '+JSON.stringify(dimensions));
+  await page.screenshot({path:'test-artifacts/'+label+'-intro.png',fullPage:true,animations:'disabled'});
+
+  for(const id of ['about','ai','works','lifestyle','travel','curiosity']){
+    await page.locator('.rpg-entry[data-target="'+id+'"]').click();
+    const active=await page.locator('#'+id).evaluate(e=>e.classList.contains('active'));
+    assert.ok(active,label+': failed to open chapter '+id);
+    assert.equal(await page.locator('.panel.active').count(),1,label+': only one active panel');
+  }
+
+  await page.locator('.rpg-entry[data-target="about"]').click();
+  assert.equal(await page.locator('.product-grid[data-product-stage="systems"] .product-icon:visible').count(),4,label+': collapsed systems products');
+  await page.locator('#product-more').click();
+  assert.equal(await page.locator('.product-grid[data-product-stage="systems"] .product-icon:visible').count(),5,label+': expanded systems products');
+  await page.locator('[data-stage="materials"]').click();
+  assert.equal(await page.locator('.product-grid[data-product-stage="materials"] .product-icon:visible').count(),4,label+': collapsed materials after stage change');
+  await page.locator('#product-more').click();
+  assert.equal(await page.locator('.product-grid[data-product-stage="materials"] .product-icon:visible').count(),8,label+': expanded materials products');
+  await page.locator('[data-stage="development"]').click();
+  assert.equal(await page.locator('.product-grid[data-product-stage="development"] .product-icon:visible').count(),4,label+': collapsed development products');
+  await page.locator('#product-more').click();
+  assert.equal(await page.locator('.product-grid[data-product-stage="development"] .product-icon:visible').count(),6,label+': expanded development products');
+
+  await page.locator('.rpg-entry[data-target="works"]').click();
+  assert.equal(await page.locator('.work-thumb').count(),3);
+  await page.screenshot({path:'test-artifacts/'+label+'-works.png',fullPage:true,animations:'disabled'});
+  await page.locator('[data-gallery-index="0"]').click();
+  await page.locator('#work-gallery-modal[open]').waitFor();
+  await page.locator('[data-work-view="second"]').click();
+  assert.ok((await page.locator('#gallery-view-image').getAttribute('src')).endsWith('coffee-dieline-2011.webp'));
+  assert.ok(await page.locator('#gallery-view-image').evaluate(e=>e.complete&&e.naturalWidth>0),label+': coffee photo loads');
+  await page.locator('#gallery-next').click();
+  assert.ok((await page.locator('#gallery-view-image').getAttribute('src')).endsWith('sus-plan-2018.webp'));
+  await page.locator('[data-work-view="second"]').click();
+  assert.ok((await page.locator('#gallery-view-image').getAttribute('src')).endsWith('wardrobe-display.webp'));
+  await page.locator('#gallery-close').click();
+  assert.equal(await page.locator('#work-gallery-modal[open]').count(),0,label+': dialog closes');
+
+  await page.locator('.rpg-entry[data-target="lifestyle"]').click();
+  await page.locator('.interest[data-interest="home"] summary').click();
+  await page.locator('.interest[data-interest="home"] [data-chapter-jump="works"]').click();
+  assert.equal(await page.locator('#work-gallery-modal[open]').count(),1,label+': cross-chapter modal opens');
+  await page.locator('#gallery-close').click();
+
+  assert.deepEqual(errors,[],label+': browser Javascript errors');
+  const dim2=await page.evaluate(()=>({vw:innerWidth,scroll:document.documentElement.scrollWidth}));
+  assert.ok(dim2.scroll<=dim2.vw+2,label+': horizontal overflow after interactions '+JSON.stringify(dim2));
+  console.log('PASS '+label+' '+viewport.width+'x'+viewport.height+' '+JSON.stringify(dim2));
+  await context.close();
+}
+(async()=>{
+  fs.mkdirSync('test-artifacts',{recursive:true});
+  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  try{
+    await check(browser,'desktop',{width:1440,height:900});
+    await check(browser,'mobile',{width:390,height:844});
+    await check(browser,'landscape',{width:844,height:390});
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

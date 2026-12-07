@@ -20,3 +20,25 @@ jobs:
           node-version: '22'
       - name: Verify chapter structure and menu interactions
         run: node --test tests/site-smoke.test.cjs
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright (test dependency only)
+        run: npm install --no-save --no-package-lock playwright@1.56.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify desktop, phone, and landscape layouts
+        run: node tests/browser-smoke.cjs
+      - name: Preserve browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: personal-space-v25-screenshots
+          path: test-artifacts/
+          retention-days: 14
