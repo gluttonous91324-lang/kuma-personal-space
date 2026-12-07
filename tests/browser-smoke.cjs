@@ -56,8 +56,17 @@ async function check(browser,label,viewport){
   assert.equal(await page.locator('#work-gallery-modal[open]').count(),0,label+': dialog closes');
 
   await page.locator('.rpg-entry[data-target="ai"]').click();
-  await page.locator('#app-prototypes summary').click();
-  assert.ok(await page.locator('#app-prototypes').evaluate(e=>e.open),label+': digital demos expand');
+  assert.equal(await page.locator('.ai-tab').count(),5,label+': five AI projects');
+  assert.equal(await page.locator('#app-prototypes').isVisible(),false,label+': app entries initially hidden');
+  for(const id of ['credit','builders','kuma','lock']){
+    await page.locator('.ai-tab[data-ai="'+id+'"]').click();
+    assert.equal(await page.locator('#ai-detail').isVisible(),true,label+': four original project details visible');
+    assert.equal(await page.locator('#app-prototypes').isVisible(),false,label+': app entries hidden on original project');
+  }
+  await page.locator('.ai-tab[data-ai="apps"]').click();
+  assert.equal(await page.locator('.ai-tab[data-ai="apps"]').getAttribute('aria-selected'),'true');
+  assert.equal(await page.locator('#ai-detail').isVisible(),false,label+': original detail hidden for APP');
+  assert.equal(await page.locator('#app-prototypes').isVisible(),true,label+': fifth tab opens APP demos');
   await page.screenshot({path:'test-artifacts/'+label+'-ai-lab.png',fullPage:true,animations:'disabled'});
   const demoLinks=page.locator('#app-prototypes .app-work-copy a');
   assert.equal(await demoLinks.count(),2,label+': two interactive prototypes');

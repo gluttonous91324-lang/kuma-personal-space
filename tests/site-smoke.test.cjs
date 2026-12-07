@@ -13,7 +13,7 @@ test('Six chapter IDs and navigation remain consistent',()=>{
   const targets=[...html.matchAll(/class="tile rpg-entry[^"]*" data-target="([^"]+)"/g)].map(m=>m[1]);
   assert.deepEqual(targets,chapters);
   for (const name of chapters) assert.match(html,new RegExp('<div id="'+name+'" class="panel(?: active)?"'));
-  assert.equal((html.match(/class="ai-tab"/g)||[]).length,4);
+  assert.equal((html.match(/class="ai-tab"/g)||[]).length,5);
   assert.equal((html.match(/data-stage="/g)||[]).length,3);
   assert.equal((html.match(/data-book-index="/g)||[]).length,6);
   const pins=[...html.matchAll(/<g class="marker" data-travel-index="(\d+)"/g)].map(m=>Number(m[1]));
@@ -255,6 +255,10 @@ test('Public APP prototype showcase is linked, self-contained and labeled as a s
  const showcase=read('demos/interaction-showcase.html');
  assert.doesNotMatch(works,/id="app-prototypes"/);
  assert.match(ai,/id="app-prototypes"/);
+ assert.match(ai,/data-ai="apps"/);
+ assert.match(ai,/aria-controls="app-prototypes"/);
+ assert.match(ai,/role="tabpanel" aria-labelledby="ai-tab-apps" hidden/);
+ assert.match(ai,/class="app-work-heading"/);
  assert.match(ai,/demos\/interaction-showcase\.html#lighting/);
  assert.match(ai,/demos\/interaction-showcase\.html#lock/);
  assert.ok(ai.includes('非官方 APP'));
@@ -271,6 +275,18 @@ test('Public APP prototype showcase is linked, self-contained and labeled as a s
  assert.equal((html.match(/id="app-prototypes"/g)||[]).length,1);
  const script=showcase.match(/<script>([\s\S]*?)<\/script>/)[1];
  assert.doesNotThrow(()=>new Script(script,{filename:'demos/interaction-showcase.html'}));
+});
+
+test('AI LAB keeps four project tabs and a fifth APP simulation tab',()=>{
+  const ai=html.split('<div id="ai" class="panel">')[1].split('<div id="travel" class="panel">')[0];
+  const tabs=[...ai.matchAll(/class="ai-tab"[^>]*data-ai="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(tabs,['credit','builders','kuma','lock','apps']);
+  assert.equal((ai.match(/id="app-prototypes"/g)||[]).length,1);
+  assert.ok(!ai.includes('<details id="app-prototypes"'));
+  const js=read('interactions.js');
+  assert.ok(js.includes("box.hidden=isApps;"));
+  assert.ok(js.includes("apps.hidden=!isApps;"));
+  assert.ok(read('styles/theme.css').includes('#ai #app-prototypes[hidden]'));
 });
 
 test('HTML has no embedded style or functionality script blocks',()=>{

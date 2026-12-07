@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="styles/base.css?v=2"><link rel="stylesheet" href="interactions.css?v=career-3"><link rel="stylesheet" href="palette.css?v=white-20261110-1"><link rel="stylesheet" href="layout.css?v=split-20261110"><link rel="stylesheet" href="finishing.css?v=photo-1">
 <link rel="stylesheet" href="styles/chapters.css?v=2">
 <link rel="stylesheet" href="styles/navigation.css?v=2">
-<link rel="stylesheet" href="styles/theme.css?v=2-7">
+<link rel="stylesheet" href="styles/theme.css?v=2-8">
 </head><body>
 <header class="top"><span><span class="led"></span>Yen Ke*彥克 / PERSONAL SPACE</span><span>TAIPEI · PERSONAL SPACE</span></header>
 <div class="shell">
@@ -86,6 +86,7 @@
 <button type="button" class="ai-tab" role="tab" data-ai="builders" aria-selected="false" tabindex="-1" aria-controls="ai-detail">建商預警</button>
 <button type="button" class="ai-tab" role="tab" data-ai="kuma" aria-selected="false" tabindex="-1" aria-controls="ai-detail">Kuma OS</button>
 <button type="button" class="ai-tab" role="tab" data-ai="lock" aria-selected="false" tabindex="-1" aria-controls="ai-detail">電子鎖售服</button>
+<button type="button" class="ai-tab" id="ai-tab-apps" role="tab" data-ai="apps" aria-selected="false" tabindex="-1" aria-controls="app-prototypes">APP 模擬</button>
 </div>
 <div id="ai-detail" class="ai-detail" role="tabpanel" aria-live="polite" aria-atomic="true">
 <div class="small-label" id="ai-kicker">01 / BUSINESS × AI</div>
@@ -138,8 +139,8 @@
 <div class="ai-info-row"><div class="ai-info-label"><span>03 / APPLICATION</span><strong>實務應用</strong></div><p id="ai-practice">出貨前確認可用額度，評估超額情況及追加額度需求，作為內部確認與決策的輔助。</p></div>
 </div></details></div>
 <p class="tiny" style="margin-top:10px">※ 僅介紹個人專案概念，不公開公司內部資料。</p>
-<details id="app-prototypes" class="app-work-index">
-<summary><span class="app-work-index-label">2026 / INTERACTIVE PROTOTYPES</span><strong>APP 操作模擬作品 <span class="app-work-count">02</span></strong></summary>
+<section id="app-prototypes" class="app-work-index" role="tabpanel" aria-labelledby="ai-tab-apps" hidden>
+<div class="app-work-heading"><span class="app-work-index-label">2026 / INTERACTIVE PROTOTYPES</span><strong>APP 操作模擬作品 <span class="app-work-count">02</span></strong></div>
 <div class="app-work-grid">
 <article class="app-work-card">
 <div class="app-work-visual" aria-hidden="true">
@@ -168,7 +169,7 @@
 </article>
 </div>
 <p class="app-work-notice">這兩項為個人開發成果的公開簡化展示，使用虛構資料與抽象模型。非官方 APP、無實機連線，也不含公司內部設定、客戶資料或原始教育訓練教材。</p>
-</details>
+</section>
 </div>
 <div id="travel" class="panel">
 <div class="travel-header"><div><span class="overline">TRAVEL LOG / WORLD ATLAS</span><h2 id="travel-heading">我的世界足跡</h2></div><div class="travel-counter"><strong>09</strong>DESTINATIONS</div></div>
@@ -231,7 +232,7 @@
 <details id="gallery-journey" class="gallery-journey"><summary>設計過程 <span>IDEA → PRACTICE → PRESENT</span></summary><ol><li data-gallery-step="0"></li><li data-gallery-step="1"></li><li data-gallery-step="2"></li></ol></details>
 <div class="gallery-actions"><button type="button" id="gallery-prev" aria-label="上一件作品">← 上一件</button><button type="button" id="gallery-next" aria-label="下一件作品">下一件 →</button></div>
 </div></dialog>
-<script src="scripts/navigation.js?v=2-2"></script><script src="interactions.js?v=original-coffee-art-20261208" defer></script><script src="scripts/chapters.js?v=2-5"></script>
+<script src="scripts/navigation.js?v=2-2"></script><script src="interactions.js?v=ai-app-tabs-20261208" defer></script><script src="scripts/chapters.js?v=2-5"></script>
 
 
 
