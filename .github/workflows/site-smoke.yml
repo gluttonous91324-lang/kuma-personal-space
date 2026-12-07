@@ -21,7 +21,7 @@ jobs:
       - name: Verify chapter structure and menu interactions
         run: node --test tests/site-smoke.test.cjs
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
       - name: Install Playwright (test dependency only)
         run: npm install --no-save --no-package-lock playwright@1.65.2
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Verify desktop, phone, and landscape layouts
         run: node tests/browser-smoke.cjs
       - name: Preserve browser screenshots
