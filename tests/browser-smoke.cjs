@@ -17,6 +17,19 @@ async function check(browser,label,viewport){
   assert.equal(await menu.count(),6,label+': six menu entries');
   const dimensions=await page.evaluate(()=>({vw:innerWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
   assert.ok(dimensions.scroll<=dimensions.vw+2,label+': document horizontal overflow '+JSON.stringify(dimensions));
+  const typography=await page.evaluate(()=>{
+    const latin=document.querySelector('.rpg-display-latin'),name=document.querySelector('.rpg-id-text h1');
+    const portrait=document.querySelector('.rpg-mark');
+    const a=latin.getBoundingClientRect(),b=portrait.getBoundingClientRect();
+    return {text:latin.textContent,width:latin.clientWidth,scrollWidth:latin.scrollWidth,overlap:a.right>b.left+2,
+            family:getComputedStyle(latin).fontFamily,weight:getComputedStyle(latin).fontWeight,
+            heading:name.getAttribute('aria-label')};
+  });
+  assert.equal(typography.text,'Yen Ke*',label+': personal name headline');
+  assert.equal(typography.heading,'Yen Ke* 彥克');
+  assert.ok(typography.family.includes('Baskerville')||typography.family.includes('Georgia'),label+': editorial serif font stack');
+  assert.ok(typography.scrollWidth<=typography.width+2,label+': latin name text overflow '+JSON.stringify(typography));
+  assert.equal(typography.overlap,false,label+': name overlaps illustration '+JSON.stringify(typography));
   await page.screenshot({path:'test-artifacts/'+label+'-intro.png',fullPage:true,animations:'disabled'});
 
   for(const id of ['about','ai','works','lifestyle','travel','curiosity']){

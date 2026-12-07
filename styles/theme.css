@@ -18,7 +18,9 @@ html,body{background:var(--ps-page);color:var(--ps-ink)}
 .foot{border-top-color:var(--ps-line);color:var(--ps-muted)}
 .rpg-top,.rpg-role,.rpg-en,.rpg-heading,.rpg-footer{color:var(--ps-muted)}
 .rpg-id-text h1{color:var(--ps-ink)}
-.rpg-id-text h1 span,.rpg-statement{color:var(--ps-text)}
+.rpg-id-text h1 .rpg-display-latin{color:var(--ps-ink)}
+.rpg-id-text h1 .rpg-display-han,.rpg-statement{color:var(--ps-text)}
+.rpg-id-text h1 .rpg-display-star{color:var(--ps-accent)}
 .rpg-mark{border-color:#b5c6b6}
 .rpg-mark::before{background:var(--ps-selected)}
 .rpg-heading,.rpg-footer{border-color:var(--ps-line)}

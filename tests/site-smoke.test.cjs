@@ -309,6 +309,20 @@ test('APP miniature lighting and lock state interaction',()=>{
  lockBtn.handlers.click();assert.equal(out.textContent,'STATUS / UNLOCKED');assert.ok(box.classList.contains('is-unlocked'));
  modes[0].handlers.click();assert.equal(out.textContent,'03 / 04 LIGHTS ON');
 });
+test('Homepage typography presents name, not a generic HELLO template',()=>{
+ const aside=html.split('<aside class="aside rpg-aside">')[1].split('</aside>')[0];
+ assert.ok(!aside.includes('HELLO,'));
+ assert.match(aside,/<h1 aria-label="Yen Ke\* 彥克">/);
+ assert.match(aside,/class="rpg-display-latin">Yen Ke/);
+ assert.match(aside,/class="rpg-display-han" lang="zh-Hant">彥克/);
+ assert.ok(aside.includes('assets/head-art.webp'));
+ assert.ok(aside.includes('Panasonic · Sales &amp; Systems'));
+ assert.ok(html.includes('styles/navigation.css?v=2-1'));
+ assert.ok(html.includes('styles/theme.css?v=2-10'));
+ const css=read('styles/navigation.css');
+ assert.match(css,/font-kerning:normal/);
+ assert.ok(!css.includes('font:italic 400 clamp(23px'));
+});
 test('HTML has no embedded style or functionality script blocks',()=>{
   assert.equal((html.match(/<style\b/g)||[]).length,0);
   assert.equal((html.match(/<script id=/g)||[]).length,0);
