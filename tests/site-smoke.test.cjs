@@ -16,8 +16,8 @@ test('Six chapter IDs and navigation remain consistent',()=>{
   assert.equal((html.match(/class="ai-tab"/g)||[]).length,4);
   assert.equal((html.match(/data-stage="/g)||[]).length,3);
   assert.equal((html.match(/data-book-index="/g)||[]).length,6);
-  const pins=[...html.matchAll(/<g class="marker" data-travel-index="(\\d+)"/g)].map(m=>Number(m[1]));
-  const buttons=[...html.matchAll(/<button type="button" data-travel-index="(\\d+)"/g)].map(m=>Number(m[1]));
+  const pins=[...html.matchAll(/<g class="marker" data-travel-index="(\d+)"/g)].map(m=>Number(m[1]));
+  const buttons=[...html.matchAll(/<button type="button" data-travel-index="(\d+)"/g)].map(m=>Number(m[1]));
   assert.deepEqual(pins,[0,1,2,3,4,5,6,7,8]);
   assert.deepEqual(buttons,pins);
 });
