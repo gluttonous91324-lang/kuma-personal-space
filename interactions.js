@@ -78,9 +78,9 @@
   }
 };
   const works = [
-    {src:'assets/design.svg',alt:'Coffee Grinder 包裝概念示意圖',title:'Coffee Grinder｜包裝設計',desc:'從平面視覺到盒型設計，曾實際製作成盒子供朋友使用。這張圖片是作品的概念示意，並非成品實拍。'},
-    {src:'assets/sus-plan-2018.webp',alt:'2018 年個人 SUS 架配置規劃原圖',title:'SUS 架｜2018 年原始規劃',desc:'這是當年實際製作的配置規劃圖，從尺寸、吊掛區、層板位置到收納分配，先決定如何使用空間，再逐步完成實際陳列。完成後的生活照片收錄在「生活／居家空間」。'},
-    {src:'assets/surface-renovation.svg',alt:'家具表面更新概念示意圖',title:'家具與空間改造｜表面更新',desc:'研究家具貼皮、磁磚貼皮與油漆等方式，保留既有結構，透過材質與色彩調整空間氛圍。這張圖片是概念示意，並非施工實拍。'}
+    {src:'assets/design.svg',alt:'Coffee Grinder 包裝概念示意圖',context:'概念示意 · GRAPHIC / PACKAGING',title:'Coffee Grinder｜包裝設計',desc:'從平面視覺延伸到盒型，曾實際製作成盒子供朋友使用。目前展示的是概念視覺，不是成品實拍。'},
+    {src:'assets/sus-plan-2018.webp',alt:'2018 年個人 SUS 架配置規劃原圖',context:'原始規劃圖 · 2018 / SPACE PLANNING',title:'SUS 架｜2018 年原始規劃',desc:'這是本人 2018 年製作的實際配置規劃圖。依照尺寸、吊掛區、層板及收納需求安排空間；完成後的衣物與包款陳列可在「生活／居家空間」看到。'},
+    {src:'assets/surface-renovation.svg',alt:'家具表面更新概念示意圖',context:'概念示意 · SURFACE / MATERIAL',title:'家具與空間改造｜表面更新',desc:'研究家具貼皮、磁磚貼皮與油漆的材質、配色及應用方式，在保留既有家具的前提下思考空間更新。圖片是概念示意，不是施工前後的實拍。'}
   ];
   function animateContent(box) {
     box.classList.remove('is-changing');
@@ -121,6 +121,7 @@
     const img = document.getElementById('gallery-view-image');
     const title = document.getElementById('gallery-view-title');
     const desc = document.getElementById('gallery-view-description');
+    const context = document.getElementById('gallery-context');
     const counter = document.getElementById('gallery-counter');
     let current = 0;
     let opener = null;
@@ -130,6 +131,7 @@
       img.src=entry.src;
       img.alt=entry.alt;
       title.textContent=entry.title;
+      if (context) context.textContent=entry.context;
       desc.textContent=entry.desc;
       counter.textContent=(current+1)+' / '+works.length;
     }

@@ -23,6 +23,11 @@
         const home = doc.querySelector('.interest[data-interest="home"]');
         if (home) home.open = true;
       }
+      if (destination === 'works' && link.dataset.openWorkIndex !== undefined) {
+        const thumb = [...doc.querySelectorAll('[data-gallery-index]')]
+          .find(button => button.dataset.galleryIndex === link.dataset.openWorkIndex);
+        if (thumb) thumb.click();
+      }
     });
   });
   open(tiles.find(t=>t.getAttribute('aria-pressed')==='true')?.dataset.target||tiles[0].dataset.target,false);

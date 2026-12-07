@@ -51,11 +51,12 @@ test('Chapter menu switches panels and indicators',()=>{
   const view={scrollTop:9,scrolled:false,scrollIntoView(){this.scrolled=true}};
   const jumpLinks=[
     {dataset:{chapterJump:'lifestyle',openInterest:'home'},handlers:{},addEventListener(e,fn){this.handlers[e]=fn}},
-    {dataset:{chapterJump:'works'},handlers:{},addEventListener(e,fn){this.handlers[e]=fn}}
+    {dataset:{chapterJump:'works',openWorkIndex:'1'},handlers:{},addEventListener(e,fn){this.handlers[e]=fn}}
   ];
   const home={open:false};
+  const workButton={dataset:{galleryIndex:'1'},clicked:false,click(){this.clicked=true}};
   const document={
-    querySelectorAll(s){return s==='.panel'?panels:s==='.rpg-entry'?tiles:s==='.rpg-status i'?ticks:s==='[data-chapter-jump]'?jumpLinks:[]},
+    querySelectorAll(s){return s==='.panel'?panels:s==='.rpg-entry'?tiles:s==='.rpg-status i'?ticks:s==='[data-chapter-jump]'?jumpLinks:s==='[data-gallery-index]'?[workButton]:[]},
     querySelector(s){return s==='.content-window'?view:s==='.interest[data-interest="home"]'?home:null},
     getElementById(s){return s==='window-name'?title:s==='rpg-counter'?counter:null}
   };
@@ -83,6 +84,7 @@ test('Chapter menu switches panels and indicators',()=>{
   jumpLinks[1].handlers.click();
   assert.equal(counter.textContent,'03 / 06');
   assert.equal(panels[2].active,true);
+  assert.equal(workButton.clicked,true);
 });
 test('SUS planning belongs to Works and finished display belongs to Lifestyle',()=>{
   const works=html.split('<div id="works" class="panel">')[1].split('<div id="ai" class="panel">')[0];
@@ -97,6 +99,50 @@ test('SUS planning belongs to Works and finished display belongs to Lifestyle',(
   assert.ok(gallery.includes('img.alt=entry.alt;'));
   assert.ok(gallery.includes('2018 年原始規劃'));
 });
+
+test('Works cards distinguish original 2018 planning from conceptual illustrations',()=>{
+  const works=html.split('<div id="works" class="panel">')[1].split('<div id="ai" class="panel">')[0];
+  const gallery=html.split('<dialog class="gallery-dialog"')[1].split('</dialog>')[0];
+  assert.equal((works.match(/class="work-thumb/g)||[]).length,3);
+  assert.match(works,/class="work-thumb work-featured" data-gallery-index="1"/);
+  assert.match(works,/data-gallery-index="1"[^>]+><span class="work-media"><img src="assets\/sus-plan-2018\.webp"/);
+  assert.match(works,/01 \/ ORIGINAL PLAN/);
+  assert.match(works,/02 \/ CONCEPT/);
+  assert.match(works,/03 \/ CONCEPT/);
+  assert.match(gallery,/id="gallery-context"/);
+  assert.match(read('interactions.js'),/context:'原始規劃圖/);
+  assert.match(read('styles/theme.css'),/#works \.work-thumb\.work-featured/);
+});
+test('Works detail viewer uses image provenance, selection, and keyboard controls',()=>{
+  const sources=read('interactions.js');
+  const cards=[0,1,2].map(i=>({dataset:{galleryIndex:String(i)},events:{},focused:false,addEventListener(type,fn){this.events[type]=fn},focus(){this.focused=true}}));
+  const dialog={open:false,events:{},showModal(){this.open=true},close(){this.open=false;this.events.close?.()},addEventListener(type,fn){this.events[type]=fn}};
+  const image={src:'',alt:''},title={textContent:''},description={textContent:''},context={textContent:''},counter={textContent:''};
+  const buttons=Object.fromEntries(['gallery-close','gallery-prev','gallery-next'].map(id=>[id,{events:{},addEventListener(type,fn){this.events[type]=fn}}]));
+  const elements={'work-gallery-modal':dialog,'gallery-view-image':image,'gallery-view-title':title,'gallery-view-description':description,'gallery-context':context,'gallery-counter':counter,...buttons};
+  const doc={
+    readyState:'complete',
+    events:{},
+    querySelectorAll(selector){return selector==='[data-gallery-index]'?cards:[]},
+    getElementById(id){return elements[id]||null},
+    addEventListener(type,fn){this.events[type]=fn}
+  };
+  runInNewContext(sources,{document:doc,window:{}});
+  cards[1].events.click();
+  assert.equal(dialog.open,true);
+  assert.equal(image.src,'assets/sus-plan-2018.webp');
+  assert.match(context.textContent,/原始規劃圖/);
+  assert.equal(counter.textContent,'2 / 3');
+  buttons['gallery-next'].events.click();
+  assert.match(context.textContent,/概念示意/);
+  assert.equal(counter.textContent,'3 / 3');
+  doc.events.keydown({key:'ArrowRight'});
+  assert.equal(counter.textContent,'1 / 3');
+  buttons['gallery-close'].events.click();
+  assert.equal(dialog.open,false);
+  assert.equal(cards[1].focused,true);
+});
+
 test('HTML has no embedded style or functionality script blocks',()=>{
   assert.equal((html.match(/<style\b/g)||[]).length,0);
   assert.equal((html.match(/<script id=/g)||[]).length,0);
