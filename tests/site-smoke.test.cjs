@@ -97,7 +97,8 @@ test('SUS planning belongs to Works and finished display belongs to Lifestyle',(
   assert.ok(lifestyle.includes('assets/wardrobe-display.webp'));
   assert.ok(works.includes('data-chapter-jump="lifestyle" data-open-interest="home"'));
   assert.ok(lifestyle.includes('data-chapter-jump="works"'));
-  assert.ok(gallery.includes('img.alt=entry.alt;'));
+  assert.ok(gallery.includes('img.alt = entry.alt;'));
+  assert.ok(gallery.includes('img.alt = shot.alt;'));
   assert.ok(gallery.includes('2018 年原始規劃'));
 });
 
