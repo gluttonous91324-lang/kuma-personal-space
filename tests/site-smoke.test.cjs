@@ -16,7 +16,10 @@ test('Six chapter IDs and navigation remain consistent',()=>{
   assert.equal((html.match(/class="ai-tab"/g)||[]).length,4);
   assert.equal((html.match(/data-stage="/g)||[]).length,3);
   assert.equal((html.match(/data-book-index="/g)||[]).length,6);
-  assert.equal((html.match(/data-travel-index="/g)||[]).length,9);
+  const pins=[...html.matchAll(/<g class="marker" data-travel-index="(\\d+)"/g)].map(m=>Number(m[1]));
+  const buttons=[...html.matchAll(/<button type="button" data-travel-index="(\\d+)"/g)].map(m=>Number(m[1]));
+  assert.deepEqual(pins,[0,1,2,3,4,5,6,7,8]);
+  assert.deepEqual(buttons,pins);
 });
 test('Local links resolve to repository files',()=>{
   const urls=[...html.matchAll(/\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]);
