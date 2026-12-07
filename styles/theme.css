@@ -212,3 +212,20 @@ button:focus-visible{outline-color:var(--ps-accent)}
 #works .work-thumb[data-gallery-index="0"] .work-media{background:#f7f7f3}
 #works .work-thumb[data-gallery-index="0"] .work-media img{object-fit:contain;filter:none}
 .gallery-dialog .gallery-view-tab{white-space:normal}
+
+/* V2.5 — reduce first-impression career density while retaining full product history. */
+#about .product-grid[data-product-stage]:not(.expanded){grid-template-columns:repeat(4,minmax(0,1fr))}
+#about .product-grid[data-product-stage]:not(.expanded) > .product-icon:nth-child(n+5){display:none!important}
+#about .product-more{display:inline-flex;align-items:center;margin-top:6px;padding:6px 0;border:0;border-bottom:1px solid var(--ps-line);background:transparent;color:var(--ps-accent);font-size:12px;line-height:1.5;letter-spacing:.02em;cursor:pointer}
+#about .product-more:hover{border-color:var(--ps-accent);color:var(--ps-ink)}
+#about .product-more:focus-visible{outline:2px solid var(--ps-accent);outline-offset:2px}
+#about .product-more[hidden]{display:none!important}
+@media(max-width:650px){
+ #about .product-grid[data-product-stage]:not(.expanded){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #about .product-more{min-height:38px}
+}
+@media(max-width:380px){
+ #about .product-grid[data-product-stage]:not(.expanded){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Keep the six item menu visibly tappable on mobile without adding new decorative UI. */
+@media(max-width:900px){.aside.rpg-aside .rpg-links .rpg-entry{min-height:44px}}

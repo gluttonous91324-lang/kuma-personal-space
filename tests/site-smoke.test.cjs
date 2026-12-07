@@ -194,6 +194,61 @@ test('2011 Coffee original design sources exist as WebP files, not mislabeled fi
   assert.ok(content.includes('成品照片尚未提供'));
   assert.ok(content.includes('不是施工前後的實拍'));
 });
+
+test('Career product collection progressively reveals original items without deleting them',()=>{
+  const source=read('scripts/chapters.js');
+  const scope=source.split('/* career-products-script */')[1];
+  const selected=new Set();
+  const makeClassList=()=>{
+    const state=new Set();
+    return {contains(v){return state.has(v)},add(v){state.add(v)},remove(v){state.delete(v)},toggle(v){if(state.has(v)){state.delete(v);return false}state.add(v);return true}};
+  };
+  const count={materials:8,development:6,systems:5};
+  const grids=Object.entries(count).map(([key,n])=>{
+    const nodes=Array.from({length:n},(_,i)=>({
+      dataset:{productName:key+i,productEn:'Sample',productDesc:'Detail'},
+      attrs:{'aria-pressed':'false'},
+      handlers:{},addEventListener(k,fn){this.handlers[k]=fn},
+      setAttribute(k,v){this.attrs[k]=v},
+    }));
+    return {dataset:{productStage:key},hidden:false,classList:makeClassList(),querySelectorAll(selector){return selector==='[data-product-index]'?nodes:[]},nodes};
+  });
+  const stages=Object.keys(count).map((k,i)=>({
+    dataset:{stage:k},attrs:{'aria-pressed':String(i===2)},handlers:{},
+    addEventListener(k,fn){this.handlers[k]=fn},
+    getAttribute(k){return this.attrs[k]},
+  }));
+  const more={hidden:true,attrs:{},textContent:'',handlers:{},addEventListener(k,fn){this.handlers[k]=fn},setAttribute(k,v){this.attrs[k]=v}};
+  const caption={textContent:''},desc={textContent:''};
+  const doc={
+    getElementById(k){return {'product-shelf':root,'product-more':more,'product-caption-name':caption,'product-caption-desc':desc}[k]||null},
+    querySelectorAll(k){return k==='[data-stage]'?stages:[]}
+  };
+  const root={querySelectorAll(k){return k==='[data-product-stage]'?grids:[]}};
+  runInNewContext("/* career-products-script */"+scope,{document:doc});
+  assert.equal(more.hidden,false);
+  assert.match(more.textContent,/另外 1 項/);
+  assert.equal(more.attrs['aria-expanded'],'false');
+  const systems=grids[2]; assert.equal(systems.hidden,false);
+  more.handlers.click();
+  assert.equal(systems.classList.contains('expanded'),true);
+  assert.equal(more.attrs['aria-expanded'],'true');
+  assert.equal(more.textContent,'收合商品');
+  systems.nodes[4].handlers.click();
+  assert.match(caption.textContent,/systems4/);
+  stages[0].handlers.click();
+  assert.equal(grids[0].hidden,false);
+  assert.equal(grids[2].hidden,true);
+  assert.equal(systems.classList.contains('expanded'),false);
+  assert.match(more.textContent,/另外 4 項/);
+  assert.equal(more.attrs['aria-expanded'],'false');
+  more.handlers.click();
+  assert.equal(grids[0].classList.contains('expanded'),true);
+  stages[1].handlers.click();
+  assert.match(more.textContent,/另外 2 項/);
+  assert.equal(grids[0].classList.contains('expanded'),false);
+});
+
 test('HTML has no embedded style or functionality script blocks',()=>{
   assert.equal((html.match(/<style\b/g)||[]).length,0);
   assert.equal((html.match(/<script id=/g)||[]).length,0);

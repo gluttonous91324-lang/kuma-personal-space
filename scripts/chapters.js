@@ -57,9 +57,50 @@ cards.forEach(c=>c.addEventListener('toggle',sync));sync();select(0)
 /* career-products-script */
 (function setupProductShelf(doc){
  const root=doc.getElementById('product-shelf');if(!root)return;
- const stages=[...doc.querySelectorAll('[data-stage]')],grids=[...root.querySelectorAll('[data-product-stage]')],name=doc.getElementById('product-caption-name'),desc=doc.getElementById('product-caption-desc');
- function reset(){name.textContent='商品小展櫃';desc.textContent='移到或點選圖示，探索各項商品。';grids.forEach(g=>g.querySelectorAll('[data-product-index]').forEach(b=>b.setAttribute('aria-pressed','false')))}
- function show(key){grids.forEach(g=>g.hidden=g.dataset.productStage!==key);reset()}
- grids.forEach(g=>{const buttons=[...g.querySelectorAll('[data-product-index]')];buttons.forEach(b=>{function select(){buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));name.textContent=b.dataset.productName+' / '+b.dataset.productEn;desc.textContent=b.dataset.productDesc}b.addEventListener('click',select);b.addEventListener('focus',select);b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')select()})})});
- stages.forEach(b=>b.addEventListener('click',()=>show(b.dataset.stage)));show(stages.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.stage||'systems')
+ const stages=[...doc.querySelectorAll('[data-stage]')],grids=[...root.querySelectorAll('[data-product-stage]')],
+       name=doc.getElementById('product-caption-name'),desc=doc.getElementById('product-caption-desc'),
+       more=doc.getElementById('product-more'),previewCount=4;
+ let activeGrid=null;
+ function resetCaption(){
+  name.textContent='商品小展櫃';
+  desc.textContent='點選商品，查看相關介紹。';
+  grids.forEach(g=>g.querySelectorAll('[data-product-index]').forEach(b=>b.setAttribute('aria-pressed','false')));
+ }
+ function syncMore(){
+  if(!more||!activeGrid)return;
+  const total=activeGrid.querySelectorAll('[data-product-index]').length;
+  const expanded=activeGrid.classList.contains('expanded');
+  more.hidden=total<=previewCount;
+  more.setAttribute('aria-expanded',String(expanded));
+  more.textContent=expanded?'收合商品':`查看全部商品（另外 ${total-previewCount} 項）`;
+ }
+ function show(key){
+  grids.forEach(g=>{
+   g.hidden=g.dataset.productStage!==key;
+   g.classList.remove('expanded');
+   if(!g.hidden)activeGrid=g;
+  });
+  resetCaption();
+  syncMore();
+ }
+ grids.forEach(g=>{
+  const buttons=[...g.querySelectorAll('[data-product-index]')];
+  buttons.forEach(b=>{
+   function select(){
+    buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    name.textContent=b.dataset.productName+' / '+b.dataset.productEn;
+    desc.textContent=b.dataset.productDesc;
+   }
+   b.addEventListener('click',select);
+   b.addEventListener('focus',select);
+   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')select()});
+  });
+ });
+ stages.forEach(b=>b.addEventListener('click',()=>show(b.dataset.stage)));
+ more?.addEventListener('click',()=>{
+  if(!activeGrid)return;
+  activeGrid.classList.toggle('expanded');
+  syncMore();
+ });
+ show(stages.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.stage||'systems');
 })(document);
